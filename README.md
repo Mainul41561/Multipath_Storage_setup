@@ -160,7 +160,13 @@ sudo systemctl enable NetworkManager-wait-online.service
 ```
 Step 2: Configure an Automated Storage Login Hook
 ```bash
-echo "sudo iscsiadm -m node -l > /dev/null 2>&1" | sudo tee -a /etc/rc.d/rc.local
+sudo tee -a /etc/rc.d/rc.local << 'EOF'
+# Force log in to all iSCSI targets and wait 2 seconds for paths to settle
+sudo iscsiadm -m node -l > /dev/null 2>&1
+sleep 2
+# Force systemd to process /etc/fstab and mount the multipath volume
+sudo mount -a
+EOF
 # Grant Execution Rights to the Startup Script
 sudo chmod +x /etc/rc.d/rc.local
 ```
